@@ -424,9 +424,15 @@ def main() -> None:
                     if r.get("Campus ID") and r.get("University ID") in active_university_ids
                     and point_for(r.get("Coordinates", ""))}
     entries = []
+    seen_job_ids = set()
     for row in sheets.get("Jobs", []):
         if row.get("Scope Status") != "In Scope":
             continue
+        opportunity_id = row.get("Opportunity ID", "")
+        if opportunity_id and opportunity_id in seen_job_ids:
+            continue
+        if opportunity_id:
+            seen_job_ids.add(opportunity_id)
         payload = {key(k): v for k, v in row.items() if v not in (None, "")}
         places, labels, city_labels = [], [], []
         for link in job_links.get(row.get("Opportunity ID", ""), []):
